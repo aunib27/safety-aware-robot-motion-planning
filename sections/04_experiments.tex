@@ -1,0 +1,39 @@
+\section{Experimental Design}
+\begin{table}[t]
+\caption{Simulation and SAC Configuration}
+\label{tab:settings}
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}\toprule
+Parameter & Value \\\midrule
+Arm & Two links, length 1 each \\
+Obstacle & Radius 0.15; speed 0.12--0.35 \\
+Control & 2D action; max. 0.10 rad/joint \\
+Episode & 200 steps; goal radius 0.10 \\
+Collision sampling & 5 substeps; $\Delta t=0.10$ s \\
+Observation & 10 features \\
+SAC policy network & 128--128 MLP \\
+Learning rate / discount & $3\times10^{-4}$ / 0.99 \\
+Replay size / batch size & 50,000 / 128 \\
+Shared reach pretraining & 100,000 environment steps \\
+Dynamic fine-tuning & 50,000 steps $\times$ 5 seeds \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Primary Matched Comparison}
+Figure~\ref{fig:robot} depicts the simulated task, and Fig.~\ref{fig:workflow} summarizes the primary training workflow. Table~\ref{tab:settings} collects the settings already specified in the submitted Methodology.
+
+Both reward variants were evaluated on 100 matched test scenarios for each of the five dynamic-training seeds, totaling 500 episodes per policy. The paired reset held initial arm pose, target, and obstacle setup fixed between methods; collision and success were measured on the same dynamics, independent of training reward magnitudes. The original obstacle-motion distribution served as the main condition.
+
+\subsection{Selected Obstacle-Motion Shifts}
+Two additional matched evaluation conditions explored response to changes in obstacle behavior. The \emph{fast} setting used obstacle speeds of approximately $0.380$--$0.395$ units/s, compared with $0.12$--$0.35$ in training. The \emph{periodic-reversal} setting reversed obstacle direction every 25 control steps, in addition to the default boundary reflections. Each condition used five fine-tuning seeds and 100 matched scenarios per seed. These were two selected shifts, not exhaustive distributional robustness tests.
+
+\subsection{Exploratory Training and Reward Ablations}
+Following the original study, sequentially designed pilots investigated longer dynamic training, stronger obstacle-free reach pretraining, obstacle-conditioned pretraining, larger proximity penalties, and a direction-aware penalty. For example, a 250,000-step obstacle-free pretraining pilot improved reaching performance, although this did not automatically translate to reliable collision avoidance after transfer. These stages used differing initializations, budgets, and development scenarios, and are not pooled into the main five-seed comparison.
+
+The final exploratory $2\times2$ factorial study isolated terminal collision cost $C\in\{10,20\}$ and dense penalty weight $\lambda\in\{0,8\}$ in
+\begin{equation}
+ R_t=2(d_{t-1}-d_t)-0.01-CI_c+15I_g
+       -\lambda[\max(0,0.25-c_t)]^2.
+ \label{eq:factorial}
+\end{equation}
+It reused the $C=10$ policies and trained only the two $C=20$ policies, using the same balanced-observation source checkpoint, training seed 42, and 150,000 dynamic steps. All four policies were evaluated on 400 matched development scenarios (seeds 85000--85399). The $C=20$ runs used a fresh replay buffer, as did the corresponding reused $C=10$ runs. This single-seed evaluation is exploratory and \emph{not} an independent test-set confirmation.

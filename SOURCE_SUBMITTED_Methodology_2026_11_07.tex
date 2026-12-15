@@ -1,0 +1,39 @@
+\section{Methodology}
+
+\subsection{Research Design}
+A controlled simulation study compared two Soft Actor-Critic (SAC) policies: a baseline policy using goal-progress and terminal rewards, and a safety-aware policy with an additional obstacle-proximity penalty. SAC was selected for continuous control \cite{haarnoja2018}. The primary comparison kept the robot task, observations, network architecture, initialization checkpoint, and training budget identical; only the reward formulation differed.
+
+\subsection{Robot and Simulation Environment}
+A custom Gymnasium environment modeled a planar manipulator with two revolute joints and two links of length $l_1=l_2=1$ simulation unit. The end-effector position was computed as
+\begin{align}
+ x_{ee}&=l_1\cos q_1+l_2\cos(q_1+q_2),\\
+ y_{ee}&=l_1\sin q_1+l_2\sin(q_1+q_2).
+\end{align}
+One circular obstacle (radius $0.15$ units) moved with a sampled speed of $0.12$--$0.35$ units/s and reflected at workspace boundaries. Surface clearance was calculated against both arm links. Every $0.10$-s action was checked at five intermediate substeps. Episodes ended upon reaching a target within $0.10$ units, collision, or a maximum of 200 control steps.
+
+\subsection{State and Action Representation}
+The observation $s_t\in[-1,1]^{10}$ comprised two normalized joint angles, two-dimensional goal and obstacle positions relative to the end effector, two obstacle-velocity components, normalized minimum surface clearance, and an obstacle-presence flag. The continuous action $a_t\in[-1,1]^2$ specified bounded joint-angle increments, scaled to at most $0.10$ rad per joint per step.
+
+\subsection{Reward Function Design}
+Let $d_t$ denote the end-effector--target distance, $c_t$ the minimum obstacle surface clearance during an action, and $I_c,I_g$ the collision and success indicators. The baseline reward was
+\begin{equation}
+ R_{b,t}=2(d_{t-1}-d_t)-0.01-10I_c+15I_g.
+ \label{eq:base}
+\end{equation}
+The safety-aware treatment added a quadratic proximity penalty:
+\begin{equation}
+ R_{s,t}=R_{b,t}-8[\max(0,0.25-c_t)]^2.
+ \label{eq:safety}
+\end{equation}
+This penalty activates inside a clearance threshold of $0.25$ units. It is a heuristic shaping term, not a hard safety constraint.
+
+\subsection{SAC Training Procedure}
+Both agents were implemented with Stable-Baselines3 \cite{raffin2021} using a two-layer, 128-unit-per-layer policy network. Training used a learning rate of $3\times10^{-4}$, discount $0.99$, replay capacity 50,000, and batch size 128. A shared SAC checkpoint was first trained for 100,000 steps without obstacles. Baseline and safety-aware policies were then independently fine-tuned for 50,000 steps with moving obstacles under five random seeds (42--46). These five seeds replicated dynamic fine-tuning, not pretraining.
+
+
+\subsection{Evaluation Protocol}
+Saved policies were evaluated deterministically on 100 matched scenarios per fine-tuning seed, giving 500 episodes per reward condition. Matching controlled the initial robot state, target, and obstacle initialization. Metrics included success, collision, timeout, episode-minimum clearance, near-miss occurrence, completion steps, and path length. Paired comparisons and uncertainty estimates were used to assess the observed differences.
+
+\subsection{Exploratory Ablation Studies}
+Subsequent exploratory experiments examined extended training, proximity-weight scaling, improved pretraining, observation conditioning, and direction-aware rewards. A single-seed factorial ablation then evaluated $C\in\{10,20\}$ for terminal collision cost and $\lambda\in\{0,8\}$ for proximity shaping across 400 matched development scenarios. These sequentially designed pilots were not treated as independent multi-seed confirmations.
+

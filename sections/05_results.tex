@@ -1,0 +1,65 @@
+\section{Results and Analysis}
+\subsection{Primary Five-Seed Comparison}
+Table~\ref{tab:primary} reports evaluation rates for the primary original-motion condition and two selected motion shifts. On the primary condition, baseline SAC reached the target in 25.8\% of episodes and collided in 32.4\%; the safety-aware policy achieved 25.6\% success and 34.8\% collision (Fig.~\ref{fig:primary}). The observed collision difference was $+2.4\pp$ (safety minus baseline). Across the five paired fine-tuning seeds, its unadjusted 95\% $t$ interval was $[-7.7,12.5]\pp$; success difference was $-0.2\pp$ with interval $[-11.1,10.7]\pp$. Neither comparison establishes consistent improvement. Recorded non-collision near misses were 24.0\% for baseline and 19.4\% for safety-aware SAC, while mean episode-minimum clearance was 0.361 and 0.373 units, respectively. These secondary differences likewise warrant cautious interpretation.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/fig03_primary_outcomes.pdf}
+\caption{Original-motion primary evaluation, 500 matched episodes per reward condition across five fine-tuning seeds. Bars are aggregate proportions; uncertainty is discussed in the text.}
+\label{fig:primary}
+\end{figure}
+
+\begin{table}[t]
+\caption{Five-Seed Matched Evaluation Across Motion Conditions}
+\label{tab:primary}
+\centering\scriptsize
+\begin{tabular}{@{}llrrr@{}}\toprule
+Motion & Policy & Success & Collision & Clearance \\
+ & & (\%) & (\%) & (units) \\\midrule
+Original & Baseline & 25.8 & 32.4 & 0.361 \\
+ & Safety-aware & 25.6 & 34.8 & 0.373 \\
+Fast & Baseline & 24.6 & 52.0 & 0.237 \\
+ & Safety-aware & 28.6 & 47.2 & 0.234 \\
+Reversal & Baseline & 24.6 & 24.2 & 0.536 \\
+ & Safety-aware & 27.8 & 20.4 & 0.560 \\\bottomrule
+\end{tabular}
+\vspace{1pt}\\
+\parbox{\columnwidth}{\scriptsize Five fine-tuning seeds; 100 matched scenarios per seed and condition. Clearance is mean episode-minimum surface clearance.}
+\end{table}
+
+\subsection{Response to Changed Obstacle Motion}
+As shown in Fig.~\ref{fig:ood}, the safety-aware policy had fewer observed collisions in the fast (47.2\% vs. 52.0\%) and reversal (20.4\% vs. 24.2\%) cases. The paired collision differences were $-4.8\pp$ (95\% interval $[-9.8,0.2]\pp$) and $-3.8\pp$ (interval $[-7.0,-0.6]\pp$), respectively. The latter interval excludes zero for this selected comparison, but these exploratory conditions were not a pre-registered robustness suite, and their intervals were not adjusted for multiple comparisons. Moreover, in the fast condition, the safety-aware policy recorded more non-collision near misses (24.2\% vs. 16.4\%), emphasizing that lower collision frequency need not imply uniform improvement on every risk metric.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/fig04_obstacle_motion_collision.pdf}
+\caption{Collision rates under original and two selected obstacle-motion conditions; each bar aggregates 500 episodes across five fine-tuning seeds.}
+\label{fig:ood}
+\end{figure}
+
+\subsection{Reward-Parameter Ablation}
+The single-seed factorial study (Table~\ref{tab:factorial}, Fig.~\ref{fig:factorial}) did not show that higher terminal collision cost alone reduces collisions: at $\lambda=0$, collision changed from 30.0\% ($C=10$) to 30.5\% ($C=20$). At $C=20$, adding the dense safety term changed collision from 30.5\% to 35.0\%, while success changed from 34.75\% to 34.0\%. At $C=10$, the safety penalty increased observed success (36.0\% to 42.25\%) but did not reduce collision (30.0\% to 32.0\%).
+
+\begin{table}[t]
+\caption{Exploratory $2\times2$ Factorial Evaluation}
+\label{tab:factorial}
+\centering\footnotesize
+\begin{tabular}{@{}ccrrr@{}}\toprule
+$C$ & $\lambda$ & Success (\%) & Collision (\%) & Timeout (\%) \\\midrule
+10 & 0 & 36.00 & 30.0 & 34.00 \\
+10 & 8 & 42.25 & 32.0 & 25.75 \\
+20 & 0 & 34.75 & 30.5 & 34.75 \\
+20 & 8 & 34.00 & 35.0 & 31.00 \\\bottomrule
+\end{tabular}
+\vspace{2pt}\\
+\parbox{\columnwidth}{\scriptsize One training seed (42), 400 matched development scenarios per configuration; 150k dynamic steps from a later shared source checkpoint. Not directly comparable with original 50k fine-tuning.}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/fig05_factorial_ablation.pdf}
+\caption{Observed success and collision rates in the four reward configurations ($C$: terminal collision cost; L: dense proximity weight $\lambda$), single-seed exploratory development evaluation.}
+\label{fig:factorial}
+\end{figure}
+
+Paired scenario transitions further showed that at $C=20$, the dense penalty avoided 49 collisions present under $\lambda=0$ but introduced 67 collisions in previously non-collision scenarios: a net increase of 18 per 400. The observed collision interaction, $(C20\_L8-C20\_L0)-(C10\_L8-C10\_L0)$, was $+2.5\pp$, with a scenario-bootstrap interval of approximately $[-4.8,9.5]\pp$. This interval describes variability over the fixed evaluation scenarios, \emph{not} variability across independently trained policies.
+
+\subsection{Other Exploratory Diagnostics}
+Longer training and different reaching initialization raised selected goal-reaching measures, but no tested proximity-weight change yielded a reproducible safety gain under a common multi-seed confirmatory protocol. A separate direction-aware penalty pilot showed a small reduction in observed collisions on its development scenarios, without conclusive evidence of generalization. Since pilots were chosen sequentially in response to earlier findings, they are treated as hypothesis-generating observations rather than a ranked comparison of methods.

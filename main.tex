@@ -1,0 +1,33 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{balance}
+\newcommand{\pp}{\,\mathrm{pp}}
+\begin{document}
+\title{Evaluating Safety-Aware Reward Shaping for Reinforcement-Learning-Based Robot Motion Planning in Dynamic Environments}
+\author{\IEEEauthorblockN{Md. Abdullah Toufiq, Md. Abu Nasim}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+University of Information Technology and Sciences, Bangladesh\\
+\texttt{abdulahtoufiq@gmail.com, abunasim1033@uits.edu.bd}}}
+\maketitle
+\begin{abstract}
+To effectively plan motions for robots in dynamic environments, robots must reliably avoid collisions and consistently achieve their goals. In this paper, we study the effectiveness of safety-aware reward shaping for Soft Actor-Critic (SAC)-based motion planning of a simulated two-link planar robotic manipulator in a dynamic obstacle environment. We compare a standard SAC agent rewarded for goal progress and task completion and penalized for collisions with a safety-aware agent incorporating an additional quadratic obstacle-proximity penalty. The two agents have the same simulation environment, network architecture, initial pretrained checkpoint, and dynamic training budget. The main experiment assesses task success, collision rates, minimum obstacle clearance, and near-miss events across five dynamic fine-tuning seeds and 100 matched evaluation scenarios per seed. The baseline and safety-aware agents achieve success rates of 25.8\% and 25.6\%, respectively, with corresponding collision rates of 32.4\% and 34.8\%. These results do not demonstrate a consistent safety benefit from the tested proximity penalty. Additional exploratory experiments include extended training, improved goal-reaching pretraining, observation-conditioned learning, safety-penalty tuning, direction-aware reward shaping, and terminal collision-penalty interactions. A single-seed factorial evaluation across 400 matched scenarios shows that increasing the terminal collision penalty from 10 to 20 does not consistently reduce collisions; combining the stronger collision penalty with proximity shaping yields a collision rate of 35.0\%. Although selected training modifications improve goal reaching, their benefits do not consistently translate into safer dynamic motion planning. The results highlight the need for careful multi-seed evaluation of safety-performance trade-offs.
+\end{abstract}
+\begin{IEEEkeywords}
+Reinforcement Learning, Soft Actor-Critic, Robot Motion Planning, Reward Shaping, Dynamic Obstacles, Collision Avoidance, Robotic Manipulation.
+\end{IEEEkeywords}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/03b_figures_and_settings}
+\input{sections/04_experiments}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+\balance
+\input{sections/08_references}
+\end{document}
